@@ -5,7 +5,7 @@ on:
     branches: [advanced]
 
 jobs:
-  
+  # adding a frontend job to the workflow
   frontend:
     runs-on: ubuntu-latest
     steps:
