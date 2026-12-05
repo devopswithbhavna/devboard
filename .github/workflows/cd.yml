@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 name: CD
 
 on:
@@ -5,27 +6,32 @@ on:
     workflows: ["CI"]
     types: [completed]
     branches: [advanced]
+=======
+
+name: CD
+
+on:
+  workflow_call:
+>>>>>>> advanced
 
 jobs:
   deploy:
     runs-on: self-hosted
+
     steps:
-      - name: code checkout
+      - name: Code checkout
         uses: actions/checkout@v7
 
-      - name: copy example env to main env
+      - name: Copy example env to main env
         run: cp .env.example .env
 
       - name: Login to Docker Hub
-          uses: docker/login-action@v4
-          with:
-            username: ${{ vars.DOCKER_USERNAME }}
-            password: ${{ secrets.DOCKER_PASSWORD }}
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Deploy the containers with Docker Compose
         run: |
           docker compose pull
           docker compose up -d
-
-          
-
