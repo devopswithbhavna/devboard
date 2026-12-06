@@ -81,7 +81,7 @@ jobs:
           uses: docker/build-push-action@v7
           with:
             context: ./${{ matrix.folder }}
-            file: ./backend/Dockerfile
+            file: ./${{ matrix.folder }}/Dockerfile
             push: true
             tags: ${{ vars.DOCKER_USERNAME }}/devboard-${{ matrix.folder }}:latest
   
