@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    # paths:
-    #   - '**'
-    #   - '!.github/workflows/**'
+    paths:
+      - 'frontend'
+      - 'backend'
     branches: [feature/matrix-docker-build]
 
 jobs:
