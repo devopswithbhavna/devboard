@@ -1,28 +1,18 @@
 name: CI
 
 on:
-  push:
-    paths:
-<<<<<<< HEAD
-      - '**'
-      - '!.github/workflows/**'
-    branches: [master]
-=======
-      - 'frontend'
-      - 'backend'
-    branches: [feature/matrix-docker-build]
->>>>>>> feature/matrix-docker-build
+  workflow_dispatch:
 
 jobs:
   # adding a frontend job to the workflow
-  lint-frontend:
+  frontend:
     runs-on: ubuntu-latest
     steps:
         - name: Checkout code
           uses: actions/checkout@v7
 
         - name: Setup Node.js
-          uses: actions/setup-node@v7
+          uses: actions/setup-node@v6
           with:
             node-version: '20'
             cache: 'npm'
@@ -38,10 +28,27 @@ jobs:
 
         - name: Run Tests
           run: npm run test
-          working-directory: frontend  
-             
+          working-directory: frontend 
 
-  lint-backend:
+        - name: Code Qality
+          uses: .github/workflows/code-quality.yml   
+             
+        - name: Login to Docker Hub
+          uses: docker/login-action@v4
+          with:
+            username: ${{ vars.DOCKER_USERNAME }}
+            password: ${{ secrets.DOCKER_PASSWORD }}
+      
+        - name: Build and push
+          uses: docker/build-push-action@v7
+          with:
+            context: ./frontend
+            file: ./frontend/Dockerfile
+            push: true
+            tags: ${{ vars.DOCKER_USERNAME }}/devboard-frontend:latest
+
+
+  backend:
     runs-on: ubuntu-latest
     steps:
         - name: Checkout code
@@ -66,17 +73,6 @@ jobs:
           run: go test
           working-directory: backend  
              
-
-  build-and-push:
-    needs: [lint-frontend, lint-backend]
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        folder: ['frontend','backend']
-    steps:
-        - name: Checkout code
-          uses: actions/checkout@v7
-
         - name: Login to Docker Hub
           uses: docker/login-action@v4
           with:
@@ -86,13 +82,7 @@ jobs:
         - name: Build and push
           uses: docker/build-push-action@v7
           with:
-            context: ./${{ matrix.folder }}
-            file: ./${{ matrix.folder }}/Dockerfile
+            context: ./backend
+            file: ./backend/Dockerfile
             push: true
-            tags: ${{ vars.DOCKER_USERNAME }}/devboard-${{ matrix.folder }}:latest
-  
-
-  deploy:
-    needs: [lint-frontend, lint-backend, build-and-push]
-    uses: ./.github/workflows/cd.yml
-    secrets: inherit
+            tags: ${{ vars.DOCKER_USERNAME }}/devboard-backend:latest
