@@ -3,13 +3,19 @@ name: CI
 on:
   push:
     paths:
+<<<<<<< HEAD
       - '**'
       - '!.github/workflows/**'
     branches: [master]
+=======
+      - 'frontend'
+      - 'backend'
+    branches: [feature/matrix-docker-build]
+>>>>>>> feature/matrix-docker-build
 
 jobs:
   # adding a frontend job to the workflow
-  frontend:
+  lint-frontend:
     runs-on: ubuntu-latest
     steps:
         - name: Checkout code
@@ -34,22 +40,8 @@ jobs:
           run: npm run test
           working-directory: frontend  
              
-        - name: Login to Docker Hub
-          uses: docker/login-action@v4
-          with:
-            username: ${{ vars.DOCKER_USERNAME }}
-            password: ${{ secrets.DOCKER_PASSWORD }}
-      
-        - name: Build and push
-          uses: docker/build-push-action@v7
-          with:
-            context: ./frontend
-            file: ./frontend/Dockerfile
-            push: true
-            tags: ${{ vars.DOCKER_USERNAME }}/devboard-frontend:latest
 
-
-  backend:
+  lint-backend:
     runs-on: ubuntu-latest
     steps:
         - name: Checkout code
@@ -74,6 +66,17 @@ jobs:
           run: go test
           working-directory: backend  
              
+
+  build-and-push:
+    needs: [lint-frontend, lint-backend]
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        folder: ['frontend','backend']
+    steps:
+        - name: Checkout code
+          uses: actions/checkout@v7
+
         - name: Login to Docker Hub
           uses: docker/login-action@v4
           with:
@@ -83,12 +86,13 @@ jobs:
         - name: Build and push
           uses: docker/build-push-action@v7
           with:
-            context: ./backend
-            file: ./backend/Dockerfile
+            context: ./${{ matrix.folder }}
+            file: ./${{ matrix.folder }}/Dockerfile
             push: true
-            tags: ${{ vars.DOCKER_USERNAME }}/devboard-backend:latest
+            tags: ${{ vars.DOCKER_USERNAME }}/devboard-${{ matrix.folder }}:latest
+  
 
   deploy:
-    needs: [frontend, backend]
+    needs: [lint-frontend, lint-backend, build-and-push]
     uses: ./.github/workflows/cd.yml
     secrets: inherit
