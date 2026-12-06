@@ -2,7 +2,14 @@ name: CI
 
 on:
   push:
+<<<<<<< Updated upstream
     branches: [advanced]
+=======
+    paths:
+      - '**'
+      - '!.github/workflows/**'
+    branches: [master]
+>>>>>>> Stashed changes
 
 jobs:
   # adding a frontend job to the workflow
