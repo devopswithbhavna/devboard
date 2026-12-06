@@ -3,7 +3,10 @@ name: Go Linter
 
 on:
   schedule:
-    - cron: '08 05 * * *' # Runs every day at 10:38 AM IST
+    - cron: '40 10 * * *'
+      timezone: Asia/Kolkata
+
+  workflow_dispatch:
 
 jobs:
   code-format:
