@@ -3,7 +3,7 @@ name: Go Linter
 
 on:
   schedule:
-    - cron: '55 10 * * *'
+    - cron: '*/5 * * * *'
       timezone: Asia/Kolkata
 
   workflow_dispatch:
