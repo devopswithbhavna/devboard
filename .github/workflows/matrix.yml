@@ -1,30 +1,33 @@
+
 name: Go Linter
 
 on:
   schedule:
-    - cron: '06 05 * * *' # Runs every day at midnight
+    - cron: '08 05 * * *' # Runs every day at 10:38 AM IST
 
 jobs:
-    code-format:
-        runs-on: ubuntu-latest
-        strategy:
-            fail-fast: false
-            matrix:
-                go: ['1.25', '1.26']
-        steps:
-            - name: Code Checkout
-              uses: actions/checkout@v7
+  code-format:
+    runs-on: ubuntu-latest
 
-            - name: Setup Go
-              uses: actions/setup-go@v6
-              with:
-                go-version: ${{ matrix.go }}
-                cache-dependency-path: backend/go.sum
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ['1.25', '1.26']
 
-            - name: Run Go Formatter
-              run: go fmt ./...
-              working-directory: backend
+    steps:
+      - name: Code Checkout
+        uses: actions/checkout@v7
 
-            - name: Run Go Vet
-              run: go vet ./...
-              working-directory: backend
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: ${{ matrix.go }}
+          cache-dependency-path: backend/go.sum
+
+      - name: Run Go Formatter
+        run: go fmt ./...
+        working-directory: backend
+
+      - name: Run Go Vet
+        run: go vet ./...
+        working-directory: backend
